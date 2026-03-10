@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Empresarial del Transporte - Concesionario</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Estilos Generales y Reseteo */
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #e9ecef; /* Fondo claro para dashboard */
+            color: #333;
+        }
+        header {
+            background-color: #343a40; /* Negro para header */
+            color: white;
+            padding: 20px 20px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 1.8em;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        /* Grid del Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        @media (min-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        /* Estilos de las Tarjetas (Cards) */
+        .card {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            min-height: 380px; 
+            display: flex;
+            flex-direction: column;
+        }
+        .card h3 {
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 5px;
+            margin-top: 0;
+            color: #343a40;
+            font-size: 1.2em;
+        }
+        /* Contenedor del Canvas para control de tamaño */
+        .chart-container {
+            position: relative;
+            flex-grow: 1;
+        }
+        
+        /* Estilos de KPI y Métricas */
+        .kpi-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .kpi-box {
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            padding: 10px 15px;
+            text-align: center;
+            flex: 1;
+            margin: 0 5px;
+        }
+        .kpi-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #007bff;
+        }
+        .kpi-label {
+            font-size: 0.8em;
+            color: #6c757d;
+        }
+        
+        /* Mapa (Simulado) */
+        .map-simulated {
+            height: 350px;
+            background: linear-gradient(to bottom right, #adb5bd, #d1d8df);
+            border-radius: 8px;
+            text-align: center;
+            line-height: 350px;
+            font-size: 1.5em;
+            color: #343a40;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        /* Estilos específicos para la Tabla de Flota/Emisiones */
+        .fleet-table-container {
+            overflow-x: auto;
+            flex-grow: 1;
+        }
+        .fleet-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+        .fleet-table th, .fleet-table td {
+            border: 1px solid #dee2e6;
+            padding: 8px;
+            text-align: left;
+        }
+        .fleet-table th {
+            background-color: #f8f9fa;
+            color: #343a40;
+        }
+        /* Iconos de Estado */
+        .status-ok { color: #28a745; font-weight: bold; }
+        .status-warn { color: #ffc100; font-weight: bold; }
+        .status-alert { color: #dc3545; font-weight: bold; }
+        .status-gnv { background-color: #17a2b8; color: white; padding: 2px 5px; border-radius: 3px; }
+        .status-diesel { background-color: #6c757d; color: white; padding: 2px 5px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Panel de Control Empresarial 🚌</h1>
+        <p>Modelo de Negocio: Tarifa por Kilómetro Recorrido | Fiscalización: DMCR en Ruta</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="kpi-row">
+            <div class="kpi-box">
+                <div class="kpi-value" id="kpi-kms">3,450</div>
+                <div class="kpi-label">Kms Recorridos Hoy</div>
+            </div>
+            <div class="kpi-box">
+                <div class="kpi-value" id="kpi-revenue">$17,250</div>
+                <div class="kpi-label">Ingreso Estimado Hoy (Tarifa/Km)</div>
+            </div>
+            <div class="kpi-box">
+                <div class="kpi-value" id="kpi-emissions">98%</div>
+                <div class="kpi-label">Flota dentro de Norma Ambiental</div>
+            </div>
+            <div class="kpi-box">
+                <div class="kpi-value" id="kpi-violations">1</div>
+                <div class="kpi-label">Infracciones DMCR Hoy</div>
+            </div>
+        </div>
+        
+        <div class="dashboard-grid">
+            
+            <div class="card" style="grid-column: span 3; min-height: 500px;">
+                <h3>🗺️ Ubicación en Tiempo Real y Eficiencia Operativa</h3>
+                <div class="map-simulated">
+                    SIMULACIÓN DE MAPA (Rutas Activas, Velocidad y Georreferenciación)
+                </div>
+                <div class="kpi-row" style="margin-bottom: 0;">
+                    <div class="kpi-box" style="background-color: #d4edda; border: 1px solid #c3e6cb;">
+                        <div class="kpi-value" style="color: #155724;">2 min</div>
+                        <div class="kpi-label">Tiempo Promedio de Espera</div>
+                    </div>
+                    <div class="kpi-box" style="background-color: #d1ecf1; border: 1px solid #bee5eb;">
+                        <div class="kpi-value" style="color: #0c5460;">48.5%</div>
+                        <div class="kpi-label">Ocupación Promedio</div>
+                    </div>
+                    <div class="kpi-box" style="background-color: #fefefe; border: 1px solid #dee2e6;">
+                        <div class="kpi-value" id="kpi-fuel-cost">$0.85</div>
+                        <div class="kpi-label">Costo/Km (Promedio Flota GNV/Diésel)</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>💨 Monitoreo Ambiental DMCR (En Vivo)</h3>
+                <div class="chart-container">
+                    <canvas id="emissionsChart"></canvas>
+                </div>
+                <div style="margin-top: 15px;">
+                    <p style="font-size: 0.9em; margin: 5px 0;">🔴 **Falla Crítica:** Unidad 1004 (PM2.5: 95 µg/m³).</p>
+                    <p style="font-size: 0.9em; margin: 5px 0;">🟡 **Alerta:** Unidad 1012 (Mantenimiento preventivo pendiente).</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>💰 Rendimiento de Ingresos por Ruta</h3>
+                <div class="chart-container">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+                <p style="font-size: 0.9em; margin-top: 15px;">La Tarifa por Km garantiza ingresos estables, incentivando la eficiencia sobre la saturación.</p>
+                <div style="text-align: center; margin-top: 10px;">
+                    <div class="kpi-value" style="font-size: 1.5em; color: #28a745;" id="kpi-tariff-rate">$5.00</div>
+                    <div class="kpi-label">Tarifa Fija por Kilómetro (Contrato)</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>🔍 Flota en Servicio y Estado DMCR</h3>
+                <div class="fleet-table-container">
+                    <table class="fleet-table">
+                        <thead>
+                            <tr>
+                                <th>ID Bus</th>
+                                <th>Tecnología</th>
+                                <th>PM2.5 (µg/m³)</th>
+                                <th>Estado DMCR</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr id="bus-1001">
+                                <td>1001</td>
+                                <td><span class="status-gnv">GNV</span></td>
+                                <td>28</td>
+                                <td class="status-ok">OK</td>
+                            </tr>
+                            <tr id="bus-1004">
+                                <td>1004</td>
+                                <td><span class="status-diesel">Diésel Obsoleto</span></td>
+                                <td>95</td>
+                                <td class="status-alert">FALLA (Multa IA)</td>
+                            </tr>
+                             <tr id="bus-1005">
+                                <td>1005</td>
+                                <td><span class="status-gnv">GNV</span></td>
+                                <td>15</td>
+                                <td class="status-ok">OK</td>
+                            </tr>
+                            <tr id="bus-1012">
+                                <td>1012</td>
+                                <td><span class="status-diesel">Diésel Est.</span></td>
+                                <td>48</td>
+                                <td class="status-warn">ALERTA</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div> </div> <script>
+        // --- CÓDIGO DE GRÁFICOS Y DATOS EN TIEMPO REAL (Simulación) ---
+
+        let emissionsChart;
+        let revenueChart;
+
+        // Inicialización de Gráficos
+        document.addEventListener('DOMContentLoaded', () => {
+            initEmissionsChart();
+            initRevenueChart();
+            // Actualizar KPIs cada 5 segundos para simular tiempo real
+            setInterval(updateKPIs, 5000); 
+            updateKPIs(); // Primera carga de KPIs
+        });
+        
+        // --- FUNCIÓN PARA ACTUALIZAR KPIS EN TIEMPO REAL ---
+        function updateKPIs() {
+            // Simulación de crecimiento de datos durante el día
+            const currentKms = parseInt(document.getElementById('kpi-kms').textContent.replace(/,/g, ''));
+            const kms = currentKms + Math.floor(Math.random() * 50);
+            const revenue = kms * 5; // Tarifa fija de $5.00/km
+
+            document.getElementById('kpi-kms').textContent = kms.toLocaleString();
+            document.getElementById('kpi-revenue').textContent = `$${revenue.toLocaleString()}`;
+            
+            // Simular cambios en la flota (una infracción activa)
+            const violations = Math.random() < 0.1 ? 2 : 1; // Oscila entre 1 y 2
+            document.getElementById('kpi-violations').textContent = violations;
+
+            // Simular costo por combustible
+            const fuelCost = (Math.random() * (0.95 - 0.75) + 0.75).toFixed(2);
+            document.getElementById('kpi-fuel-cost').textContent = `$${fuelCost}`;
+        }
+        
+        // --- GRÁFICO 1: Monitoreo Ambiental DMCR (Dinámico) ---
+        function initEmissionsChart() {
+            const ctx = document.getElementById('emissionsChart').getContext('2d');
+            const dataLimit = 15; // Número máximo de puntos a mostrar
+            
+            emissionsChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'PM2.5 Promedio Flota',
+                            data: [],
+                            borderColor: '#28a745', 
+                            tension: 0.2, 
+                            fill: false
+                        },
+                        {
+                            label: 'Umbral Normativo (50 µg/m³)',
+                            data: [],
+                            borderColor: '#343a40',
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, 
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: { display: true, text: 'PM2.5 (µg/m³)' }
+                        }
+                    }
+                }
+            });
+
+            // Función para añadir nuevos datos (simulación en vivo)
+            function addData() {
+                const now = new Date();
+                const timeLabel = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+                
+                // Simulación de datos (mayoría cerca del límite/por debajo, pero con picos)
+                let newPM25 = Math.floor(Math.random() * (45 - 30 + 1)) + 30; 
+                if (Math.random() < 0.1) { // 10% de probabilidad de infracción (pico)
+                    newPM25 = Math.floor(Math.random() * (95 - 60 + 1)) + 60;
+                }
+
+                // Añadir nuevo punto
+                emissionsChart.data.labels.push(timeLabel);
+                emissionsChart.data.datasets[0].data.push(newPM25);
+                emissionsChart.data.datasets[1].data.push(50); // Mantiene el umbral
+
+                // Eliminar punto más antiguo para simular ventana de tiempo
+                if (emissionsChart.data.labels.length > dataLimit) {
+                    emissionsChart.data.labels.shift();
+                    emissionsChart.data.datasets[0].data.shift();
+                    emissionsChart.data.datasets[1].data.shift();
+                }
+
+                emissionsChart.update();
+            }
+
+            // Iniciar la actualización cada 3 segundos
+            setInterval(addData, 3000);
+        }
+
+        // --- GRÁFICO 2: Rendimiento Financiero ---
+        function initRevenueChart() {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            revenueChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Ruta 1', 'Ruta 2', 'Ruta 3', 'Ruta 4'],
+                    datasets: [
+                        {
+                            label: 'Kms Recorridos',
+                            data: [950, 780, 1100, 620],
+                            backgroundColor: '#007bff',
+                        },
+                        {
+                            label: 'Ingreso Estimado ($5/Km)',
+                            data: [4750, 3900, 5500, 3100],
+                            backgroundColor: '#28a745',
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, 
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Valor' }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
